@@ -1,0 +1,39 @@
+ErrorDocument 404 /404.html
+DirectoryIndex index.html
+Options -Indexes
+<IfModule mod_rewrite.c>
+ RewriteEngine On
+ RewriteCond %{HTTPS} off
+ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+ RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+ RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+ # links antigos do WordPress
+ RewriteRule ^index\.php/hortela-da-ribeira/?$ /o-nome.html [L,R=301]
+ RewriteRule ^index\.php/historia/?$ /historia.html [L,R=301]
+ RewriteRule ^index\.php/porque-escolher-a-serra-da-estrela/?$ /serra-da-estrela.html [L,R=301]
+ RewriteRule ^index\.php/o-que-vai-facilmente-obter/?$ /beneficios.html [L,R=301]
+ RewriteRule ^index\.php/aldeias/bouca/?$ /bouca.html [L,R=301]
+ RewriteRule ^index\.php/aldeias/cortes-do-meio/?$ /cortes-do-meio.html [L,R=301]
+ RewriteRule ^index\.php/home/galeria/?$ /galeria.html [L,R=301]
+ RewriteRule ^index\.php/(alojamento|home/casas|accommodation/.*)/?$ /#casas [L,R=301,NE]
+ RewriteRule ^index\.php/(reserve-online|contactos)/?$ /#reservar [L,R=301,NE]
+ RewriteRule ^index\.php/home/atividades/piscinas-naturais/?$ /piscinas-naturais.html [L,R=301]
+ RewriteRule ^index\.php/home/atividades/rota-das-pontes/?$ /rota-das-pontes.html [L,R=301]
+ RewriteRule ^index\.php/home/atividades/rota-varanda-dos-pastores/?$ /varanda-dos-pastores.html [L,R=301]
+ RewriteRule ^index\.php/home/atividades/serra-da-estrela-flora.*$ /parque-natural.html [L,R=301]
+ RewriteRule ^index\.php/home/atividades/?$ /piscinas-naturais.html [L,R=301]
+ RewriteRule ^index\.php/plano-de-desenvolvimento-regional/?$ /pdr.html [L,R=301]
+ RewriteRule ^index\.php/fauna-e-flora/?$ /fauna-e-flora.html [L,R=301]
+ RewriteRule ^index\.php/en/.*$ /en/ [L,R=301]
+ RewriteRule ^index\.php/fr/.*$ /fr/ [L,R=301]
+ RewriteRule ^index\.php/es/.*$ /es/ [L,R=301]
+ RewriteRule ^index\.php/politica-de-privacidade.*$ /privacidade.html [L,R=301]
+ RewriteRule ^(index\.php/.*|wp-admin.*|wp-login\.php)$ / [L,R=301]
+</IfModule>
+<IfModule mod_expires.c>
+ ExpiresActive On
+ ExpiresByType image/jpeg "access plus 30 days"
+ ExpiresByType font/woff "access plus 1 year"
+ ExpiresByType text/css "access plus 7 days"
+ ExpiresByType application/javascript "access plus 7 days"
+</IfModule>
