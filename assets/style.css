@@ -600,3 +600,4 @@ p { margin: 0 0 1em; }
 .pedido-estado.erro{color:#f0b37e}
 .pedido-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 @media (max-width:640px){.pedido-grid{grid-template-columns:1fr}}
+.contact-list .ic-star { color: var(--accent); width: 20px; text-align: center; font-size: 17px; line-height: 1.5; flex: none; }
