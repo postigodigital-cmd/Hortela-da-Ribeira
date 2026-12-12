@@ -2,4 +2,4 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/hortela3/public_html/
-    - /bin/cp -R *.html *.php *.xml *.txt .htaccess assets en fr es $DEPLOYPATH
+    - /bin/cp -R *.html *.php *.xml *.txt .htaccess assets en fr es guia $DEPLOYPATH
