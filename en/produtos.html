@@ -73,6 +73,7 @@
 <style>
 .prod-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .prod{align-items:center;text-align:center}
+.prod-img{display:block;width:100%;max-width:300px;height:auto;aspect-ratio:1;object-fit:cover;border-radius:6px;margin:0 auto 14px;border:1px solid var(--line)}
 .prod-label{width:100%;max-width:190px;margin:0 auto 14px;padding:20px 12px 16px;border:1px solid #d4b06a;background:var(--bg);color:#d4b06a;display:flex;flex-direction:column;align-items:center;gap:6px}
 .prod-brand{font-family:var(--serif);color:var(--text);font-weight:600;letter-spacing:.24em;font-size:13px}
 .prod-bar{width:32px;height:1px;background:#d4b06a}
@@ -98,22 +99,22 @@
 
 <div class="wrap"><div class="ops prod-grid">
 <article class="op prod reveal" style="--d:0">
-			<div class="prod-label" aria-hidden="true"><svg class="prod-mark" width="34" height="25" viewBox="0 0 120 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="18" r="14"/><path d="M60 12 V64 M54 16 L60 22 L66 16"/><circle cx="36" cy="36" r="11"/><path d="M36 31 V64 M31 34 L36 39 L41 34"/><circle cx="84" cy="36" r="11"/><path d="M84 31 V64 M79 34 L84 39 L89 34"/><path d="M18 64 H102"/><path d="M18 73 Q23.25 69 28.5 73 T39 73 T49.5 73 T60 73 T70.5 73 T81 73 T91.5 73 T102 73"/><path d="M18 82 Q23.25 78 28.5 82 T39 82 T49.5 82 T60 82 T70.5 82 T81 82 T91.5 82 T102 82"/></svg><span class="prod-brand">HORTELÃ</span><span class="prod-bar"></span><span class="prod-pre">Doce de</span><span class="prod-name">Fruta</span></div>
+			<img class="prod-img" src="../assets/img/prod-doce.jpg" alt="Fruit jams" width="900" height="900" loading="lazy">
 			<h3>Fruit jams</h3>
 			<p>Handmade with seasonal fruit. The flavours change through the year.</p>
 			<p class="op-reg">Seasonal</p>
 		</article><article class="op prod reveal" style="--d:1">
-			<div class="prod-label" aria-hidden="true"><svg class="prod-mark" width="34" height="25" viewBox="0 0 120 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="18" r="14"/><path d="M60 12 V64 M54 16 L60 22 L66 16"/><circle cx="36" cy="36" r="11"/><path d="M36 31 V64 M31 34 L36 39 L41 34"/><circle cx="84" cy="36" r="11"/><path d="M84 31 V64 M79 34 L84 39 L89 34"/><path d="M18 64 H102"/><path d="M18 73 Q23.25 69 28.5 73 T39 73 T49.5 73 T60 73 T70.5 73 T81 73 T91.5 73 T102 73"/><path d="M18 82 Q23.25 78 28.5 82 T39 82 T49.5 82 T60 82 T70.5 82 T81 82 T91.5 82 T102 82"/></svg><span class="prod-brand">HORTELÃ</span><span class="prod-bar"></span><span class="prod-pre">Aguardente de</span><span class="prod-name">Medronho</span></div>
+			<img class="prod-img" src="../assets/img/prod-medronho.jpg" alt="Medronho brandy" width="900" height="900" loading="lazy">
 			<h3>Medronho brandy</h3>
 			<p>From the strawberry trees planted on the farm, among the walnut and fruit trees.</p>
 			<p class="op-reg">Limited batches</p>
 		</article><article class="op prod reveal" style="--d:2">
-			<div class="prod-label" aria-hidden="true"><svg class="prod-mark" width="34" height="25" viewBox="0 0 120 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="18" r="14"/><path d="M60 12 V64 M54 16 L60 22 L66 16"/><circle cx="36" cy="36" r="11"/><path d="M36 31 V64 M31 34 L36 39 L41 34"/><circle cx="84" cy="36" r="11"/><path d="M84 31 V64 M79 34 L84 39 L89 34"/><path d="M18 64 H102"/><path d="M18 73 Q23.25 69 28.5 73 T39 73 T49.5 73 T60 73 T70.5 73 T81 73 T91.5 73 T102 73"/><path d="M18 82 Q23.25 78 28.5 82 T39 82 T49.5 82 T60 82 T70.5 82 T81 82 T91.5 82 T102 82"/></svg><span class="prod-brand">HORTELÃ</span><span class="prod-bar"></span><span class="prod-pre">Chá de</span><span class="prod-name">Plantas da Serra</span></div>
+			<img class="prod-img" src="../assets/img/prod-cha.jpg" alt="Mountain herb tea" width="900" height="900" loading="lazy">
 			<h3>Mountain herb tea</h3>
 			<p>An infusion to take the scent of the Serra da Estrela home with you.</p>
 			<p class="op-reg">Seasonal</p>
 		</article><article class="op prod reveal" style="--d:0">
-			<div class="prod-label" aria-hidden="true"><svg class="prod-mark" width="34" height="25" viewBox="0 0 120 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="18" r="14"/><path d="M60 12 V64 M54 16 L60 22 L66 16"/><circle cx="36" cy="36" r="11"/><path d="M36 31 V64 M31 34 L36 39 L41 34"/><circle cx="84" cy="36" r="11"/><path d="M84 31 V64 M79 34 L84 39 L89 34"/><path d="M18 64 H102"/><path d="M18 73 Q23.25 69 28.5 73 T39 73 T49.5 73 T60 73 T70.5 73 T81 73 T91.5 73 T102 73"/><path d="M18 82 Q23.25 78 28.5 82 T39 82 T49.5 82 T60 82 T70.5 82 T81 82 T91.5 82 T102 82"/></svg><span class="prod-brand">HORTELÃ</span><span class="prod-bar"></span><span class="prod-pre">Folhas de</span><span class="prod-name">Louro</span></div>
+			<img class="prod-img" src="../assets/img/prod-louro.jpg" alt="Bay leaves" width="900" height="900" loading="lazy">
 			<h3>Bay leaves</h3>
 			<p>Bay leaves from the Serra, for everyday cooking.</p>
 			<p class="op-reg">Seasonal</p>
