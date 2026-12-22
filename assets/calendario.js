@@ -10,7 +10,7 @@
 	var iIn = form.querySelector('[name=chegada]'), iOut = form.querySelector('[name=saida]');
 	var MESES = 18, ocupado = [], hoje, base, pos = 0;
 	var grelha = cx.querySelector('.cal-meses'), estado = cx.querySelector('.cal-estado');
-	var ant = cx.querySelector('.cal-ant'), seg = cx.querySelector('.cal-seg'), limpar = cx.querySelector('.cal-limpar');
+	var ant = cx.querySelector('.cal-ant'), seg = cx.querySelector('.cal-seg'), limpar = cx.querySelector('.cal-limpar'), pedir = cx.querySelector('.cal-pedir');
 
 	function utc(s) { var p = s.split('-'); return new Date(Date.UTC(+p[0], p[1] - 1, +p[2])); }
 	function iso(d) { return d.toISOString().slice(0, 10); }
@@ -57,6 +57,7 @@
 		estado.textContent = t;
 		estado.classList.toggle('erro', erro);
 		limpar.hidden = !a && !b;
+		pedir.hidden = !a || !b || erro;
 		iOut.min = a > hoje ? a : hoje;
 	}
 
@@ -73,6 +74,10 @@
 	ant.addEventListener('click', function () { pos--; desenhar(); });
 	seg.addEventListener('click', function () { pos++; desenhar(); });
 	limpar.addEventListener('click', function () { iIn.value = iOut.value = ''; desenhar(); });
+	pedir.addEventListener('click', function () {
+		form.scrollIntoView({ block: 'start' });
+		form.querySelector('[name=nome]').focus({ preventScroll: true });
+	});
 	iIn.addEventListener('change', desenhar);
 	iOut.addEventListener('change', desenhar);
 	form.addEventListener('reset', function () { setTimeout(desenhar, 0); });
