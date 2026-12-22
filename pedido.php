@@ -1,35 +1,9 @@
 <?php
 // Pedido de reserva direta · Hortelã da Ribeira
 // Envia o pedido para o email da quinta e guarda uma cópia em ../pedidos-reserva.csv (fora da pasta pública).
-$PARA = 'geral@horteladaribeira.pt';
+require __DIR__ . '/reservas-comum.php';
+$PARA = EMAIL_QUINTA;
 $smtpErro = null;
-
-function smtp_enviar($c, $para, $assunto, $corpo, $replyTo, &$erro) {
-    $host = $c['host'] ?? 'mail.horteladaribeira.pt';
-    $porta = $c['porta'] ?? 465;
-    $user = $c['utilizador'] ?? $para; $pass = $c['palavra_passe'] ?? '';
-    $ctx = stream_context_create(['ssl' => ['verify_peer' => false, 'verify_peer_name' => false]]);
-    $s = @stream_socket_client("ssl://$host:$porta", $en, $es, 15, STREAM_CLIENT_CONNECT, $ctx);
-    if (!$s) { $erro = "ligacao: $es"; return false; }
-    stream_set_timeout($s, 15);
-    $ler = function() use ($s) { $r = ''; while (($l = fgets($s, 1024)) !== false) { $r .= $l; if (isset($l[3]) && $l[3] === ' ') break; } return $r; };
-    $cmd = function($c, $ok) use ($s, $ler, &$erro) { if ($c !== null) fwrite($s, $c . "\r\n"); $r = $ler(); if (substr($r, 0, 3) !== $ok) { $erro = trim($r); return false; } return true; };
-    if (!$cmd(null, '220')) return false;
-    if (!$cmd('EHLO horteladaribeira.pt', '250')) return false;
-    if (!$cmd('AUTH LOGIN', '334')) return false;
-    if (!$cmd(base64_encode($user), '334')) return false;
-    if (!$cmd(base64_encode($pass), '235')) { $erro = 'autenticacao: ' . $erro; return false; }
-    if (!$cmd("MAIL FROM:<$user>", '250')) return false;
-    if (!$cmd("RCPT TO:<$para>", '250')) return false;
-    if (!$cmd('DATA', '354')) return false;
-    $msg  = "From: =?UTF-8?B?" . base64_encode('Site Hortelã da Ribeira') . "?= <$user>\r\n";
-    $msg .= "To: <$para>\r\nReply-To: <$replyTo>\r\nSubject: $assunto\r\n";
-    $msg .= "Date: " . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(8)) . "@horteladaribeira.pt>\r\n";
-    $msg .= "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n";
-    $msg .= chunk_split(base64_encode($corpo)) . "\r\n.";
-    if (!$cmd($msg, '250')) return false;
-    $cmd('QUIT', '221'); fclose($s); return true;
-}
 $DE   = 'geral@horteladaribeira.pt';
 
 $json = isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false;
@@ -46,6 +20,7 @@ function campo($k, $max = 200) {
     $v = str_replace(["\r", "\0"], '', $v);
     return mb_substr($v, 0, $max);
 }
+function data_valida($s) { return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $s, $m) && checkdate((int)$m[2], (int)$m[3], (int)$m[1]); }
 $d = [
     'Nome'      => campo('nome', 80),
     'Email'     => campo('email', 120),
@@ -59,12 +34,33 @@ $d = [
     'Língua'    => campo('lingua', 2),
 ];
 if ($d['Nome'] === '' || !filter_var($d['Email'], FILTER_VALIDATE_EMAIL)
-    || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $d['Chegada']) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $d['Saída'])) {
+    || !data_valida($d['Chegada']) || !data_valida($d['Saída']) || $d['Saída'] <= $d['Chegada'] || $d['Chegada'] < date('Y-m-d')) {
     fim(false, $json);
 }
 
 $corpo = "Novo pedido de reserva pelo site horteladaribeira.pt\n\n";
 foreach ($d as $k => $v) { if ($v !== '') $corpo .= str_pad($k . ':', 11) . $v . "\n"; }
+
+// Guarda o pedido e junta os botões Aceitar e Recusar. Se não conseguir guardar, o email segue sem botões, como antes.
+$t = bin2hex(random_bytes(16));
+$guardado = com_reservas(function (&$r) use ($t, $d) {
+    $r['pedidos'][$t] = ['estado' => 'pendente', 'criado' => date('Y-m-d H:i'), 'nome' => $d['Nome'], 'email' => $d['Email'], 'telefone' => $d['Telefone'],
+        'chegada' => $d['Chegada'], 'saida' => $d['Saída'], 'pessoas' => $d['Pessoas'], 'casa' => $d['Casa'], 'animais' => $d['Animais'],
+        'mensagem' => $d['Mensagem'], 'lingua' => $d['Língua']];
+    return true;
+});
+$html = null;
+if ($guardado) {
+    $link = 'https://horteladaribeira.pt/reserva.php?t=' . $t . '&a=';
+    $e = function ($x) { return htmlspecialchars($x, ENT_QUOTES, 'UTF-8'); };
+    $html = '<div style="font:16px/1.5 Arial,sans-serif;color:#17331b;max-width:560px"><h2 style="font:600 22px Georgia,serif">Novo pedido de reserva</h2><table cellpadding="6" style="border-collapse:collapse;font-size:16px">';
+    foreach ($d as $k => $v) if ($v !== '') $html .= '<tr><td valign="top" style="color:#5b6656">' . $k . '</td><td>' . nl2br($e($v)) . '</td></tr>';
+    $bt = 'display:inline-block;padding:14px 26px;margin:0 10px 10px 0;border-radius:4px;font-weight:bold;text-decoration:none;';
+    $html .= '</table><p style="margin:24px 0 8px"><a href="' . $e($link . 'aceitar') . '" style="' . $bt . 'background:#2f6b35;color:#ffffff">Aceitar</a>'
+        . '<a href="' . $e($link . 'recusar') . '" style="' . $bt . 'background:#e9e6dc;color:#17331b">Recusar</a></p>'
+        . '<p style="font-size:14px;color:#5b6656">Nada fica decidido só por carregar: vês o pedido e confirmas na página seguinte. Para falar primeiro com o hóspede, responde a este email. Não reencaminhes este email: quem tiver os botões pode decidir por ti.</p></div>';
+    $corpo .= "\nAceitar: {$link}aceitar\nRecusar: {$link}recusar\n";
+}
 $corpo .= "\nResponda diretamente a este email para falar com o hóspede.\n";
 
 $nomeLimpo = preg_replace('/[^\p{L}\p{N} .\'-]/u', '', $d['Nome']);
@@ -79,7 +75,7 @@ $cfgFile = dirname(__DIR__) . '/pedido-config.php';
 if (file_exists($cfgFile)) {
     $cfg = include $cfgFile;
     $tentativa = 'smtp';
-    $enviado = smtp_enviar($cfg, $PARA, $assunto, $corpo, $d['Email'], $smtpErro);
+    $enviado = smtp_enviar($cfg, $PARA, $assunto, $corpo, $d['Email'], $smtpErro, 'Site Hortelã da Ribeira', $html);
 } else {
     $tentativa = 'mail';
     $enviado = @mail($PARA, $assunto, $corpo, $cab);
