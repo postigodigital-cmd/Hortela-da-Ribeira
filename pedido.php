@@ -58,7 +58,7 @@ if ($guardado) {
     $bt = 'display:inline-block;padding:14px 26px;margin:0 10px 10px 0;border-radius:4px;font-weight:bold;text-decoration:none;';
     $html .= '</table><p style="margin:24px 0 8px"><a href="' . $e($link . 'aceitar') . '" style="' . $bt . 'background:#2f6b35;color:#ffffff">Aceitar</a>'
         . '<a href="' . $e($link . 'recusar') . '" style="' . $bt . 'background:#e9e6dc;color:#17331b">Recusar</a></p>'
-        . '<p style="font-size:14px;color:#5b6656">Nada fica decidido só por carregar: vês o pedido e confirmas na página seguinte. Para falar primeiro com o hóspede, responde a este email. Não reencaminhes este email: quem tiver os botões pode decidir por ti.</p></div>';
+        . '<p style="font-size:14px;color:#5b6656">Aceitar tem dois passos: primeiro envias o preço e o pedido dos 50%; depois de receberes, confirmas a reserva e as datas fecham. Nada é enviado só por carregar no botão. Para falar primeiro com o hóspede, responde a este email. Não reencaminhes este email: quem tiver os botões pode decidir por ti.</p></div>';
     $corpo .= "\nAceitar: {$link}aceitar\nRecusar: {$link}recusar\n";
 }
 $corpo .= "\nResponda diretamente a este email para falar com o hóspede.\n";
