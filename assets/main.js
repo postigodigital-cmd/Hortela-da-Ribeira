@@ -166,10 +166,10 @@
 	/* ---------- textos das peças de 29/12 */
 	var L = document.documentElement.lang.slice(0, 2);
 	var X = {
-		pt: { ouvir: 'Ouvir a página', parar: 'Parar de ouvir', voz: 'pt-PT', contactos: 'Contactos', ligar: 'Ligar', email: 'Email', datas: 'Ver datas e reservar', mapa: 'Como chegar', para: 'Parar as avaliações', anda: 'Pôr as avaliações a andar' },
-		en: { ouvir: 'Listen to this page', parar: 'Stop listening', voz: 'en-GB', contactos: 'Contact us', ligar: 'Call', email: 'Email', datas: 'See dates and book', mapa: 'Directions', para: 'Pause reviews', anda: 'Play reviews' },
-		fr: { ouvir: 'Écouter la page', parar: 'Arrêter l’écoute', voz: 'fr-FR', contactos: 'Contacts', ligar: 'Appeler', email: 'E-mail', datas: 'Voir les dates et réserver', mapa: 'Itinéraire', para: 'Arrêter le défilement', anda: 'Reprendre le défilement' },
-		es: { ouvir: 'Escuchar la página', parar: 'Dejar de escuchar', voz: 'es-ES', contactos: 'Contactos', ligar: 'Llamar', email: 'Correo', datas: 'Ver fechas y reservar', mapa: 'Cómo llegar', para: 'Parar las opiniones', anda: 'Reanudar las opiniones' }
+		pt: { ouvir: 'Ouvir a página', parar: 'Parar a leitura', voz: 'pt-PT', contactos: 'Contactos', ligar: 'Ligar', email: 'Email', datas: 'Ver datas e reservar', mapa: 'Como chegar', para: 'Parar o movimento', anda: 'Retomar o movimento' },
+		en: { ouvir: 'Listen to this page', parar: 'Stop listening', voz: 'en-GB', contactos: 'Contact us', ligar: 'Call', email: 'Email', datas: 'See dates and book', mapa: 'Directions', para: 'Stop motion', anda: 'Resume motion' },
+		fr: { ouvir: 'Écouter la page', parar: 'Arrêter l’écoute', voz: 'fr-FR', contactos: 'Contacts', ligar: 'Appeler', email: 'E-mail', datas: 'Voir les dates et réserver', mapa: 'Itinéraire', para: 'Arrêter le mouvement', anda: 'Reprendre le mouvement' },
+		es: { ouvir: 'Escuchar la página', parar: 'Dejar de escuchar', voz: 'es-ES', contactos: 'Contactos', ligar: 'Llamar', email: 'Correo', datas: 'Ver fechas y reservar', mapa: 'Cómo llegar', para: 'Parar el movimiento', anda: 'Reanudar el movimiento' }
 	}[L] || null;
 	function ic(cls, d) { return '<svg class="ic ' + cls + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
 
@@ -206,25 +206,34 @@
 		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lista.hidden) { abre(false); fb.focus(); } });
 	}
 
-	/* ---------- ouvir a página, com a voz do próprio aparelho */
+	/* ---------- botões discretos: só o ícone à vista, o nome fica no title e para leitores de ecrã */
+	function botao(cls, d, texto) {
+		var b = document.createElement('button');
+		b.type = 'button';
+		b.className = 'tb ' + cls;
+		b.innerHTML = ic('', d) + '<span></span>';
+		nome(b, texto);
+		return b;
+	}
+	function nome(b, texto) { b.lastChild.textContent = texto; b.title = texto; }
 	var capa = document.querySelector('.hero, .page-hero-img');
+	var topo = document.createElement('div');
+	topo.className = 'topo-btns';
+
+	/* ---------- ouvir a página, com a voz do próprio aparelho */
 	var synth = window.speechSynthesis;
 	if (capa && X && synth && window.SpeechSynthesisUtterance) {
 		var textos = document.querySelectorAll('main h1, .hero-sub, #quinta .h2, #quinta p:not(.eyebrow), #casas .h2, #casas .lead, .house-body h3, .house-body p, .amenities li > span, #serra .h2, .season h3, .season p, .page-text h2, .page-text h3, .page-text p:not(.src-note), .page-text li, .page-text dl > div');
 		textos = Array.prototype.filter.call(textos, function (el) { return !el.closest('.src-list'); });
 		if (textos.length > 2) {
-			var ouvir = document.createElement('button'), aLer = false, vez = 0;
-			ouvir.type = 'button';
-			ouvir.className = 'ouvir';
-			ouvir.innerHTML = ic('', '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>') + '<span></span>';
-			var rotulo = ouvir.lastChild;
-			var cala = function () { vez++; aLer = false; synth.cancel(); rotulo.textContent = X.ouvir; };
-			rotulo.textContent = X.ouvir;
+			var aLer = false, vez = 0;
+			var ouvir = botao('ouvir', '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>', X.ouvir);
+			var cala = function () { vez++; aLer = false; synth.cancel(); nome(ouvir, X.ouvir); };
 			ouvir.addEventListener('click', function () {
 				if (aLer) { cala(); return; }
 				synth.cancel();
 				aLer = true;
-				rotulo.textContent = X.parar;
+				nome(ouvir, X.parar);
 				var eu = ++vez, vozes = synth.getVoices();
 				var acha = function (l) { return vozes.filter(function (v) { return v.lang.replace('_', '-').toLowerCase().indexOf(l) === 0; })[0]; };
 				var voz = acha(X.voz.toLowerCase()) || acha(L);
@@ -244,20 +253,30 @@
 				});
 			});
 			window.addEventListener('pagehide', function () { synth.cancel(); });
-			capa.appendChild(ouvir);
+			topo.appendChild(ouvir);
 		}
 	}
 
-	/* ---------- parar as avaliações que andam sozinhas (no telemóvel não há rato para as parar) */
+	/* ---------- parar o que anda sozinho: um botão na capa e outro junto às avaliações, sempre de acordo */
 	var marq = document.querySelector('.marquee'), acoes = document.querySelector('.reviews-actions');
-	if (marq && acoes && X) {
-		var anda = document.createElement('button');
-		anda.type = 'button';
-		anda.className = 'anda';
-		anda.textContent = X.para;
-		anda.addEventListener('click', function () { anda.textContent = marq.classList.toggle('parado') ? X.anda : X.para; });
-		acoes.appendChild(anda);
+	if (marq && X && !reduce) {
+		var PAUSA = '<path d="M9 6v12M15 6v12"/>', ANDAR = '<path d="M8 5.5v13l10-6.5z"/>', paras = [];
+		var para = function () {
+			reduce = document.documentElement.classList.toggle('parado'); /* os números também deixam de contar */
+			paras.forEach(function (b) {
+				nome(b, reduce ? X.anda : X.para);
+				b.firstChild.innerHTML = reduce ? ANDAR : PAUSA;
+			});
+		};
+		[capa && topo, acoes].forEach(function (sitio) {
+			if (!sitio) return;
+			var b = botao('para', PAUSA, X.para);
+			b.addEventListener('click', para);
+			paras.push(b);
+			sitio.appendChild(b);
+		});
 	}
+	if (capa && topo.firstChild) capa.appendChild(topo);
 
 	/* ---------- fotografias recusadas pelo servidor (429, muitos pedidos seguidos): volta a pedir mais tarde */
 	function repete(img) {
