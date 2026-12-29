@@ -258,4 +258,17 @@
 		anda.addEventListener('click', function () { anda.textContent = marq.classList.toggle('parado') ? X.anda : X.para; });
 		acoes.appendChild(anda);
 	}
+
+	/* ---------- fotografias recusadas pelo servidor (429, muitos pedidos seguidos): volta a pedir mais tarde */
+	function repete(img) {
+		var n = +(img.dataset.vez || 0);
+		if (n > 4) return;
+		img.dataset.vez = n + 1;
+		setTimeout(function () {
+			var ss = img.getAttribute('srcset');
+			if (ss) img.setAttribute('srcset', ss); else img.src = img.getAttribute('src');
+		}, 2000 * (n + 1) + Math.random() * 2000);
+	}
+	document.addEventListener('error', function (e) { if (e.target.tagName === 'IMG') repete(e.target); }, true);
+	document.querySelectorAll('img').forEach(function (img) { if (img.complete && img.currentSrc && !img.naturalWidth) repete(img); });
 })();
