@@ -154,9 +154,108 @@
 		});
 	});
 	document.addEventListener('keydown', function (e) {
-		if (e.key === 'Escape') { close(); setMenu(false); }
+		if (e.key === 'Escape') {
+			close();
+			if (menu && !menu.hidden) { setMenu(false); toggle.focus(); }
+		}
 		if (!ov) return;
 		if (e.key === 'ArrowLeft') show(idx - 1);
 		if (e.key === 'ArrowRight') show(idx + 1);
 	});
+
+	/* ---------- textos das peças de 29/12 */
+	var L = document.documentElement.lang.slice(0, 2);
+	var X = {
+		pt: { ouvir: 'Ouvir a página', parar: 'Parar de ouvir', voz: 'pt-PT', contactos: 'Contactos', ligar: 'Ligar', email: 'Email', datas: 'Ver datas e reservar', mapa: 'Como chegar', para: 'Parar as avaliações', anda: 'Pôr as avaliações a andar' },
+		en: { ouvir: 'Listen to this page', parar: 'Stop listening', voz: 'en-GB', contactos: 'Contact us', ligar: 'Call', email: 'Email', datas: 'See dates and book', mapa: 'Directions', para: 'Pause reviews', anda: 'Play reviews' },
+		fr: { ouvir: 'Écouter la page', parar: 'Arrêter l’écoute', voz: 'fr-FR', contactos: 'Contacts', ligar: 'Appeler', email: 'E-mail', datas: 'Voir les dates et réserver', mapa: 'Itinéraire', para: 'Arrêter le défilement', anda: 'Reprendre le défilement' },
+		es: { ouvir: 'Escuchar la página', parar: 'Dejar de escuchar', voz: 'es-ES', contactos: 'Contactos', ligar: 'Llamar', email: 'Correo', datas: 'Ver fechas y reservar', mapa: 'Cómo llegar', para: 'Parar las opiniones', anda: 'Reanudar las opiniones' }
+	}[L] || null;
+	function ic(cls, d) { return '<svg class="ic ' + cls + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+
+	/* ---------- contactos num só botão (sem JavaScript fica o link do WhatsApp) */
+	var wa = document.querySelector('.wa-float');
+	if (wa && X) {
+		var fale = document.createElement('div');
+		fale.className = 'fale';
+		fale.innerHTML = '<div class="fale-lista" id="fale-lista" hidden></div>' +
+			'<button class="fale-btn" type="button" aria-expanded="false" aria-controls="fale-lista" aria-label="' + X.contactos + '">' +
+			ic('ic-chat', '<path d="M4 5h16v11H9.5L5 20v-4H4z"/><path d="M8 9h8M8 12h5"/>') + ic('ic-close', '<path d="M6 6l12 12M18 6L6 18"/>') + '</button>';
+		var lista = fale.firstChild, fb = fale.lastChild;
+		var reservar = document.querySelector('.mobile-menu a.btn');
+		[
+			['WhatsApp', wa.href, '<path d="M4 20l1.3-4A8 8 0 1 1 8.2 18.8z"/><path d="M9 9c0 3.5 2.5 6 6 6"/>', 1],
+			[X.ligar, 'tel:+351966675710', '<path d="M6 4h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2z"/>'],
+			[X.email, 'mailto:geral@horteladaribeira.pt', '<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M4 7l8 6 8-6"/>'],
+			[X.datas, reservar ? reservar.href : '', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
+			[X.mapa, 'https://www.google.com/maps/search/?api=1&query=Hortel%C3%A3+da+Ribeira+Cortes+do+Meio+Covilh%C3%A3', '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>', 1]
+		].forEach(function (c) {
+			if (!c[1]) return;
+			var a = document.createElement('a');
+			a.href = c[1];
+			if (c[3]) { a.target = '_blank'; a.rel = 'noopener'; }
+			a.innerHTML = ic('', c[2]);
+			a.appendChild(document.createTextNode(c[0]));
+			lista.appendChild(a);
+		});
+		wa.replaceWith(fale);
+		var abre = function (sim) { lista.hidden = !sim; fb.setAttribute('aria-expanded', sim ? 'true' : 'false'); };
+		fb.addEventListener('click', function () { abre(lista.hidden); });
+		lista.addEventListener('click', function (e) { if (e.target.closest('a')) abre(false); });
+		document.addEventListener('click', function (e) { if (!fale.contains(e.target)) abre(false); });
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lista.hidden) { abre(false); fb.focus(); } });
+	}
+
+	/* ---------- ouvir a página, com a voz do próprio aparelho */
+	var capa = document.querySelector('.hero, .page-hero-img');
+	var synth = window.speechSynthesis;
+	if (capa && X && synth && window.SpeechSynthesisUtterance) {
+		var textos = document.querySelectorAll('main h1, .hero-sub, #quinta .h2, #quinta p:not(.eyebrow), #casas .h2, #casas .lead, .house-body h3, .house-body p, .amenities li > span, #serra .h2, .season h3, .season p, .page-text h2, .page-text h3, .page-text p:not(.src-note), .page-text li, .page-text dl > div');
+		textos = Array.prototype.filter.call(textos, function (el) { return !el.closest('.src-list'); });
+		if (textos.length > 2) {
+			var ouvir = document.createElement('button'), aLer = false, vez = 0;
+			ouvir.type = 'button';
+			ouvir.className = 'ouvir';
+			ouvir.innerHTML = ic('', '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>') + '<span></span>';
+			var rotulo = ouvir.lastChild;
+			var cala = function () { vez++; aLer = false; synth.cancel(); rotulo.textContent = X.ouvir; };
+			rotulo.textContent = X.ouvir;
+			ouvir.addEventListener('click', function () {
+				if (aLer) { cala(); return; }
+				synth.cancel();
+				aLer = true;
+				rotulo.textContent = X.parar;
+				var eu = ++vez, vozes = synth.getVoices();
+				var acha = function (l) { return vozes.filter(function (v) { return v.lang.replace('_', '-').toLowerCase().indexOf(l) === 0; })[0]; };
+				var voz = acha(X.voz.toLowerCase()) || acha(L);
+				var frases = [];
+				textos.forEach(function (el) {
+					var partes = el.matches('h1, dl > div, .amenities span') ? Array.prototype.map.call(el.children, function (c) { return c.textContent; }) : [el.textContent];
+					var t = partes.join(el.tagName === 'H1' ? ' ' : '. ').replace(/\s*·\s*/g, ', ').replace(/\s+/g, ' ').trim();
+					/* frases curtas: há telemóveis que cortam a leitura de textos longos */
+					frases.push.apply(frases, t.match(/.+?[.!?](?=\s|$)|.+$/g) || []);
+				});
+				frases.forEach(function (t, k) {
+					var u = new SpeechSynthesisUtterance(t.trim());
+					u.lang = X.voz;
+					if (voz) u.voice = voz;
+					u.onend = u.onerror = function () { if (eu === vez && k === frases.length - 1) cala(); };
+					synth.speak(u);
+				});
+			});
+			window.addEventListener('pagehide', function () { synth.cancel(); });
+			capa.appendChild(ouvir);
+		}
+	}
+
+	/* ---------- parar as avaliações que andam sozinhas (no telemóvel não há rato para as parar) */
+	var marq = document.querySelector('.marquee'), acoes = document.querySelector('.reviews-actions');
+	if (marq && acoes && X) {
+		var anda = document.createElement('button');
+		anda.type = 'button';
+		anda.className = 'anda';
+		anda.textContent = X.para;
+		anda.addEventListener('click', function () { anda.textContent = marq.classList.toggle('parado') ? X.anda : X.para; });
+		acoes.appendChild(anda);
+	}
 })();
