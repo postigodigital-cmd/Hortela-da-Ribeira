@@ -634,3 +634,39 @@ p { margin: 0 0 1em; }
 .book-card .cal-pedir{margin:4px 0 8px}
 .book-card .cal-nota{font-size:12px;margin:4px 0 0}
 @media (max-width:640px){.cal-meses{grid-template-columns:1fr}.cal-mes + .cal-mes{display:none}.cal-dia{height:44px}.book-card .cal-pedir{width:100%;justify-content:center}}
+
+/* ===================================================== melhorias de 29/12: nome, menu, ouvir, contactos */
+.brand-name::after { content: "Serra da Estrela"; display: block; margin-top: 5px; font: 500 12px/1 var(--sans); letter-spacing: .02em; color: var(--text); opacity: .8; }
+.menu-toggle { padding: 9px; margin-right: -9px; }
+.mobile-menu nav { padding-top: 14px; }
+.mobile-menu nav > a:not(.btn) { font-size: 26px; padding: 13px 0; }
+.mobile-menu .btn { margin-top: 20px; }
+.mobile-menu .lang-switch-lg { margin-top: 12px; flex-wrap: nowrap; gap: 6px; }
+.mobile-menu .lang-switch-lg a { flex: 1; display: grid; place-items: center; min-height: 44px; padding: 0; font-size: 13px; letter-spacing: 0; }
+.mobile-menu .lang-switch-lg a.is-active { border-color: var(--accent); }
+
+.ouvir {
+	position: absolute; z-index: 3; top: calc(var(--header-h) + 14px); left: max(var(--pad), calc((100% - var(--wrap)) / 2 + var(--pad)));
+	display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 999px;
+	background: rgba(255, 255, 255, .78); color: #17211a; font: 600 14px/1 var(--sans); cursor: pointer;
+}
+.ouvir:hover { background: rgba(255, 255, 255, .92); }
+.ouvir .ic { width: 20px; height: 20px; }
+
+.fale { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40; }
+.fale-btn { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; transition: background .2s; }
+.fale-btn:hover { background: #b4e48d; }
+.fale-btn .ic { width: 26px; height: 26px; }
+.fale-btn .ic-close, .fale-btn[aria-expanded=true] .ic-chat { display: none; }
+.fale-btn[aria-expanded=true] .ic-close { display: block; }
+.fale-lista { position: absolute; right: 0; bottom: 68px; width: 230px; padding: 6px; background: rgba(17, 24, 19, .98); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+.fale-lista[hidden] { display: none; }
+.fale-lista a { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 8px; font-size: 15px; font-weight: 500; text-decoration: none; }
+.fale-lista a:hover { background: rgba(237, 233, 222, .07); }
+.fale-lista .ic { width: 20px; height: 20px; color: var(--accent); }
+
+.marquee.parado .marquee-track { animation-play-state: paused; }
+.anda { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 14px/1 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.anda:hover { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .anda { display: none; } }
+@media print { .fale, .ouvir { display: none; } }
