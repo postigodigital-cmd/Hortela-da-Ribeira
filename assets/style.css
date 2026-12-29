@@ -646,12 +646,13 @@ p { margin: 0 0 1em; }
 .mobile-menu .lang-switch-lg a.is-active { border-color: var(--accent); }
 
 .ouvir {
-	position: absolute; z-index: 3; top: calc(var(--header-h) + 14px); left: max(var(--pad), calc((100% - var(--wrap)) / 2 + var(--pad)));
-	display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 999px;
-	background: rgba(255, 255, 255, .78); color: #17211a; font: 600 14px/1 var(--sans); cursor: pointer;
+	position: absolute; z-index: 3; top: calc(var(--header-h) + 12px); left: max(var(--pad), calc((100% - var(--wrap)) / 2 + var(--pad)));
+	display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px 0 9px; border: 0; border-radius: 999px;
+	background: rgba(12, 17, 13, .5); color: var(--text); font: 500 13px/1 var(--sans); cursor: pointer;
 }
-.ouvir:hover { background: rgba(255, 255, 255, .92); }
-.ouvir .ic { width: 20px; height: 20px; }
+.ouvir::after { content: ""; position: absolute; inset: -6px 0; } /* área de toque de 44 px */
+.ouvir:hover { background: rgba(12, 17, 13, .75); }
+.ouvir .ic { width: 16px; height: 16px; }
 
 .fale { position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40; }
 .fale-btn { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer; transition: background .2s; }
